@@ -2,13 +2,29 @@
 title: "The box"
 slug: hardware
 date: 2026-09-06
-updated: 2026-09-10
-summary: "Every number on this site comes from this machine unless the writeup says otherwise."
+updated: 2026-12-08
+summary: "The PC I measure on now, and the dual-Xeon server the September writeups were measured on."
 ---
 
-Every number on this site comes from this machine unless the writeup says otherwise. It is a used dual-socket Xeon workstation with two consumer GPUs bolted on, bought for the memory capacity rather than the compute.
+New numbers on this site come from the current PC unless the writeup says otherwise. The September writeups were measured on the dual-Xeon server further down, which I sold on Nov 9, 2026.
 
-## Specification
+## Current PC
+
+| Component | Value |
+|---|---|
+| CPU | Intel Core i7-14700K |
+| Host memory | 64 GB DDR5-6000, 2x 32 GB |
+| GPU | NVIDIA RTX 5070, 12 GB |
+| Storage | WD SN850X 2 TB |
+| OS | Windows 11 |
+| CUDA | 13.2, driver 621.24 |
+| Inference | Strata day to day, llama.cpp for upstream work |
+
+## The dual-Xeon server (sold Nov 9, 2026)
+
+This was a used dual-socket Xeon workstation with two consumer GPUs bolted on, bought for the memory capacity rather than the compute. Everything below describes it as it was when the September writeups were measured.
+
+### Specification
 
 | Component | Value |
 |---|---|
@@ -22,13 +38,13 @@ Every number on this site comes from this machine unless the writeup says otherw
 | Inference | llama.cpp (production), vLLM for the dense models, ik_llama.cpp built for comparison |
 | Storage | NVMe for the model files (~1.2 GB/s single-threaded read measured during loads) |
 
-## How the offload works
+### How the offload worked
 
-The models I care about are mixture-of-experts models much larger than 48 GB. The routed expert weights, which are most of the bytes, sit in host RAM. Attention, the recurrent layers, the shared expert, embeddings, and the output head sit on the GPUs, split by layer across the two cards.
+The models I ran there were mixture-of-experts models much larger than 48 GB. The routed expert weights, which are most of the bytes, sat in host RAM. Attention, the recurrent layers, the shared expert, embeddings, and the output head sat on the GPUs, split by layer across the two cards.
 
-During prefill, llama.cpp streams each CPU-resident expert layer to the GPUs once per micro-batch, so prefill speed is bounded by PCIe 3.0 and by whether the host memory is pinned. During decode, each token gathers its ten active experts per layer from host RAM, so decode speed is bounded by memory latency and by how many of those gathers a GPU-side cache can absorb. The writeups are mostly about moving those two bounds.
+During prefill, llama.cpp streamed each CPU-resident expert layer to the GPUs once per micro-batch, so prefill speed was bounded by PCIe 3.0 and by whether the host memory was pinned. During decode, each token gathered its ten active experts per layer from host RAM, so decode speed was bounded by memory latency and by how many of those gathers a GPU-side cache could absorb. The September writeups are mostly about moving those two bounds.
 
-Two things about this box shape every result:
+Two things about that box shaped every result:
 
-- The two sockets are separate NUMA nodes and each GPU hangs off a different one. Where a page lands in memory can be worth 35% of decode. Everything runs under `numactl --interleave=all` for the pinned buffers and `--numa distribute` for the compute threads.
-- The quad-rank LRDIMMs run hot. Without forced air over the DIMM banks the memory controller starts throttling after a few minutes of sustained load, at a sensor reading of about 78 C. There is now a fan zip-tied over each bank, and the throttle counter read zero during the bandwidth measurement above. Part 2 of the Flash-Next writeups has the measurements.
+- The two sockets were separate NUMA nodes and each GPU hung off a different one. Where a page landed in memory could be worth 35% of decode. Everything ran under `numactl --interleave=all` for the pinned buffers and `--numa distribute` for the compute threads.
+- The quad-rank LRDIMMs ran hot. Without forced air over the DIMM banks the memory controller started throttling after a few minutes of sustained load, at a sensor reading of about 78 C. A fan was zip-tied over each bank after that, and the throttle counter read zero during the bandwidth measurement above. Part 2 of the Flash-Next writeups has the measurements.

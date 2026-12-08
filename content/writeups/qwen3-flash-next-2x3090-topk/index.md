@@ -39,6 +39,8 @@ config:
     v: "12.0"
 ---
 
+_Measured on the dual-Xeon server (2x RTX 3090, 192 GB DDR4), which I sold on Nov 9, 2026._
+
 The next thing worth writing down on this box came from a small operation doing far more work than the answer required. In my CUDA build, the sparse-attention indexer's top-k fell back to sorting an entire row before taking the handful of entries it wanted. At long context those rows are wide, and that sort was showing up in the profile.
 
 Switching that fallback to llama.cpp's existing radix selection made median decode 9 to 12% faster at about 119k of context, on all three sampling seeds I tried. Same model, same quant, same MTP setup. One binary with an environment switch choosing the old or new path, so nothing else moved between arms.

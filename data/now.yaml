@@ -1,42 +1,46 @@
-# Home page: the daily-driver strip and the "Currently open" panel.
-# `stats` is whatever model I actually serve to myself right now.
+# Home page: the bench strip and the "Currently open" panel.
+# `stats` is a measured llama-bench result on the current PC, labelled with how it was run.
+# It is not the day-to-day setup (that runs on Strata). Numbers come from the benchmark notes only.
 # `now.items` is open work only. Anything finished belongs in a writeup, not here.
 
-hardware_line: "dual Xeon E5-2696 v4 · 2x RTX 3090 · 192GB DDR4-2133 ECC · Ubuntu Server 24.04 · llama.cpp + vLLM"
+hardware_line: "i7-14700K · RTX 5070 12GB · 64GB DDR5-6000 · Windows 11 · llama.cpp"
 
 stats:
-  caption: "Daily driver · Qwen3.8-Flash-Next UD-Q4_K_XL · 261k context · expert cache + MTP · phase-memory prefill"
+  caption: "Qwen4 35B-A3B UD-Q4_K_XL · llama-bench, b13043, -lm none, experts on CPU, avg of 3"
   items:
     - label: Decode
-      value: "41"
+      value: "45.5"
       unit: t/s
       accent: true
-    - label: Prefill
-      value: "224"
+    - label: Prefill ub 512
+      value: "972"
+      unit: t/s
+    - label: Prefill ub 2048
+      value: "1958"
       unit: t/s
     - label: VRAM
-      value: "48"
+      value: "12"
       unit: GB
     - label: Host RAM
-      value: "192"
+      value: "64"
       unit: GB
 
 now:
-  updated: "Sep 2026"
-  line: "Prefill is a factor of four better and still spends most of its time moving the same weights more than once."
+  updated: "Dec 2026"
+  # DRAFT, Evans to reword: the line below (added Dec 2026).
+  line: "The dual-Xeon server is sold. The work carries on with one RTX 5070 and the experts in DDR5."
   items:
     - tag: Next
       highlight: true
-      title: "Uploading each expert once per prompt"
+      title: "A prompt-speed slowdown with the expert cache on"
       text: >-
-        After part 4 an 8k prompt still moves 278 GB to the first GPU, 3.6 times the expert set, and that is
-        72% of the time to first token. A patch that shares one staged copy across the consumers in a batch
-        is written and reviewed, not built. The bar: at least 1.5x on prefill, decode within 3%, the same
-        quality screen.
+        With the expert cache on, prompt processing reads about 430 t/s, against 559 without it. Next is
+        measuring that properly and filing it as a llama.cpp issue. The expert-upload patch is paused: it was
+        written for the server I sold and was never built.
     - tag: PR open
-      title: "llama.cpp #28671"
-      url: https://github.com/ggml-org/llama.cpp/pull/28671
+      title: "llama.cpp #28223"
+      url: https://github.com/ggml-org/llama.cpp/pull/28223
       text: >-
-        Radix-select top-k in the CUB fallback for wide rows, the change behind part 3. Waiting on
-        workflow approval. #28223 (host buffer overrides under mmap) is closed for now under the
-        one-open-PR rule for new contributors and comes back after this one.
+        Host buffer overrides under mmap, reopened Dec 7. I asked whether explicit host placement under mmap
+        is still wanted, since `-lm none` covers the main case. Waiting on a maintainer. #28671 (the top-k
+        change behind part 3) closed Dec 7; master already covers it.

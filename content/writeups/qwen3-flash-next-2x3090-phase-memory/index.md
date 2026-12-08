@@ -40,6 +40,8 @@ config:
     v: "12.0"
 ---
 
+_Measured on the dual-Xeon server (2x RTX 3090, 192 GB DDR4), which I sold on Nov 9, 2026._
+
 Part 3 ended with a profile that said prefill on this box was mostly waiting for expert weights to cross PCIe, and that a faster top-k had nothing to say about it. This part is about that wait, and about a compromise I had been carrying since part 2 without labelling it.
 
 The short version: the expert cache that makes decode fast sits idle for the whole of every prompt, holding the VRAM that a larger prefill micro-batch needs. So the server now gives that memory up when a prompt starts and takes it back before the first generated token. Prefill went from 100 to 224 t/s on an 8k document, and from about 85 to about 210 t/s at 37k and 119k. Decode did not move.

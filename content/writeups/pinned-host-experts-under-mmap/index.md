@@ -7,6 +7,8 @@ kind: note
 summary: "Why -ot ...=CUDA_Host did nothing on master, what my PR #28223 changes, and where the 8 minutes of load time went."
 ---
 
+_Measured on the dual-Xeon server (2x RTX 3090, 192 GB DDR4), which I sold on Nov 9, 2026._
+
 This is the note behind llama.cpp PR [#28223](https://github.com/ggml-org/llama.cpp/pull/28223). It is small: two files, nine lines added, two changed, plus a second commit of nine more. It is also worth 2 to 2.3x prefill for anyone running a MoE model with the experts offloaded to CPU RAM, which is why I wrote it down.
 
 ## The problem

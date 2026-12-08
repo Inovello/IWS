@@ -38,6 +38,8 @@ config:
     v: flashnext-2x3090
 ---
 
+_Measured on the dual-Xeon server (2x RTX 3090, 192 GB DDR4), which I sold on Nov 9, 2026._
+
 This follows [Part 1](/writeups/qwen3-flash-next-2x3090-expert-cache/), which got this box from 17 to 25-29 t/s with the GPU expert cache. Same machine: two RTX 3090s on PCIe 3.0, dual Xeon E5-2696 v4, 188 GiB of DDR4-2133, llama.cpp, the full 261k context, f16 KV, all 48 expert layers in host RAM and everything else on the GPUs. Since Part 1 I switched quants, stacked MTP on top of the cache, fixed the load time, found a bug in the cache PR, and found out my RAM had been thermal throttling. So I now own a fan I did not plan to buy.
 
 Unless stated otherwise, numbers are from the same 4,000-token Python coding prompt with thinking on, at temperature 0.7, and single runs on that prompt spread about 8%.

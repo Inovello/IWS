@@ -12,7 +12,8 @@ disableKinds = ["taxonomy", "term"]
 [params]
   author = "Evans"
   handle = "inovello"
-  description = "Benchmark writeups and failure notes on running large mixture-of-experts models on two RTX 3090s and 192 GB of DDR4."
+  # DRAFT, Evans to reword (Dec 2026).
+  description = "Evans builds automation systems for work and takes local LLMs apart for fun. A log of what was measured and what broke."
   github = "https://github.com/Inovello"
   x = "https://x.com/inovelloE"
   reddit = "https://www.reddit.com/user/Extension-Bid-639/"

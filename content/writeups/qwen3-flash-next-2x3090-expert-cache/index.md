@@ -36,6 +36,8 @@ config:
     v: master b96806d + PR #27861
 ---
 
+_Measured on the dual-Xeon server (2x RTX 3090, 192 GB DDR4), which I sold on Nov 9, 2026._
+
 Most posts about this model are from people running one 3090 or a unified-memory box. My setup is two 3090s on PCIe 3.0 with a lot of slow DDR4 behind them, and I could not find numbers for it, so here are mine. This is the first of two parts. The [second part](/writeups/qwen3-flash-next-2x3090-q4-mtp/) takes the same box from 25-29 t/s to 37-41 with a different quant and speculative decoding, and explains a slowdown I could not account for when I wrote this.
 
 ## Setup
